@@ -194,46 +194,106 @@
   .more .work > .project:last-child:nth-child(odd) { grid-column: span 2; }
 }
 
-/* ── Print: a two-page résumé. Light colors, no navigation, no hover fields, links spelled out. ── */
+/* Shown only on paper (the contact line under the statement). */
+.print-only { display: none; }
+
+/* ── Print: the résumé. Also what the downloadable PDFs are rendered from (scripts/build-pdf.sh).
+   US Letter, white paper, ink text, the deep accent for dates and markers only. Two columns per
+   entry (date | everything else) so the text gets the width; long entries may break across pages. ── */
 @media print {
-  @page { margin: 14mm 14mm; }
-  :root { --color-ground: #fff; --color-surface: #fff; --color-ink: #201e1d; --color-muted: #444141; --color-divider: rgba(32, 30, 29, 0.4); --color-accent-text: var(--color-accent-deep); }
-  html, body { background: #fff; color: #201e1d; font-size: 10.5pt; }
-  .skip, .bar, .index, .actions, .footer, .no-print, .more > summary { display: none !important; }
-  .block > .more { border: 0; }
+  @page {
+    size: letter; margin: 13mm 15mm 15mm;
+    @bottom-left { content: "Héctor Benítez"; font: 800 7pt/1 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: #605d5d; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 800 7pt/1 var(--font-sans); letter-spacing: 0.12em; color: #605d5d; }
+  }
+  :root { --color-ground: #fff; --color-surface: #fff; --color-ink: #201e1d; --color-muted: #444141; --color-divider: rgba(32, 30, 29, 0.28); --color-accent-text: var(--color-accent-deep); --rule-hairline: 1px solid var(--color-divider); }
+  html, body { background: #fff; color: #201e1d; font-size: 9.5pt; line-height: 1.4; }
+  .skip, .bar, .actions, .footer, .no-print, .more > summary, .portrait-frame, .tags, .cert-badge, .head p, .contact { display: none !important; }
+  .print-only { display: block; }
+  details.more::details-content { content-visibility: visible; display: contents; }
+  .block > .more, .block > .more[open] { border: 0; }
   .pad { padding-left: 0; padding-right: 0; }
-  .hero { background: none; color: var(--color-ink); padding: 0 0 6mm; gap: 3mm; }
-  .wordmark { font-size: 44pt; }
-  .portrait-frame { display: none; }
-  .statement { font-size: 15pt; }
-  .hero .kicker { color: var(--color-accent-deep); }
-  .facts { background: none; border: var(--rule); border-left: 0; border-right: 0; gap: 0; grid-template-columns: repeat(4, 1fr); }
-  .fact { padding: 3mm 0; }
-  .fact-value { font-size: 22pt; }
-  .block { padding: 7mm 0 0; border-bottom: 0; }
-  .head { margin-bottom: 3mm; grid-template-columns: 1fr; }
-  .head h2 { font-size: 22pt; }
-  .head p { display: none; }
-  .row { grid-template-columns: 30mm 1fr 1.6fr; gap: 0 5mm; padding: 2.5mm 0; break-inside: avoid; }
-  .row h3 { font-size: 12pt; }
-  .detail p, .detail li { font-size: 9.5pt; }
-  .tags, .rows-compact .detail, .cert-badge { display: none; }
-  .rows-compact .row { grid-template-columns: 30mm 1fr; padding: 1.5mm 0; }
-  .rows-compact .row h3 { font-size: 11pt; }
-  .rows-compact .org { display: inline; margin: 0 0 0 3mm; }
-  .rows-compact .row > div:not(.detail) { display: flex; flex-wrap: wrap; align-items: baseline; }
-  .work, .skills, .pair, .links { background: none; border: 0; gap: 0; grid-template-columns: repeat(2, 1fr); }
-  .project, .skill, .pair > div { min-height: 0; padding: 2.5mm 4mm 2.5mm 0; background: none; break-inside: avoid; }
-  .work { grid-template-columns: repeat(3, 1fr); }
-  .project p { font-size: 9pt; }
-  .project h3 { font-size: 12pt; margin-top: 1mm; }
-  .project-foot { border: 0; padding: 0; }
-  .skills { grid-template-columns: repeat(4, 1fr); }
-  .skill li { padding: 0.6mm 0; border: 0; font-size: 9.5pt; }
-  .contact { background: none; color: var(--color-ink); padding: 7mm 0 0; gap: 3mm; break-inside: avoid; }
-  .contact h2 { font-size: 22pt; }
-  .contact .kicker, .contact-rule, .contact p { display: none; }
-  .links a { background: none; color: var(--color-ink); padding: 1mm 0; }
-  .links strong { font-size: 11pt; }
-  a { text-decoration: none; }
+  p, .subhead { max-width: none; }
+  a, .detail a, .row h3 a { color: inherit; font-weight: inherit; text-decoration: none; }
+
+  /* Header: kicker, name on one line, statement, contact. */
+  .hero { display: block; padding: 0 0 4mm; border: 0; }
+  .hero-main { gap: 2.2mm; padding: 0; }
+  .hero .kicker { font-size: 7.5pt; color: var(--color-accent-deep); }
+  .wordmark { font-size: 34pt; line-height: 0.9; letter-spacing: -0.035em; }
+  .wordmark br { display: none; }
+  .statement { max-width: none; font-size: 12pt; line-height: 1.3; }
+  .print-contact { display: flex; flex-wrap: wrap; gap: 0 5mm; font-size: 8.5pt; font-weight: 700; color: var(--color-ink); }
+  .print-contact a + a::before { content: none; }
+
+  /* Facts: a ruled strip of four. */
+  .facts { background: none; border-top: var(--rule); border-bottom: var(--rule-hairline); gap: 0 4mm; grid-template-columns: repeat(4, 1fr); break-inside: avoid; }
+  .fact { padding: 2mm 0 2.4mm; gap: 1mm; background: none; }
+  .fact-value { font-size: 16pt; }
+  .fact-label { font-size: 6.5pt; line-height: 1.25; }
+
+  /* Section heads: number + title over a 2px rule; never stranded at a page foot. */
+  .block { padding: 5mm 0 0; border: 0; }
+  .head { margin: 0; gap: 0; padding-bottom: 1.6mm; border-bottom: var(--rule); break-after: avoid; }
+  .head-title { gap: 2.5mm; align-items: baseline; }
+  .head-num { font-size: 7.5pt; padding: 0; }
+  .head h2 { font-size: 15pt; line-height: 1; letter-spacing: -0.02em; }
+  .rows { border-top: 0; }
+
+  /* Entries: date | title, org, detail. */
+  .row { grid-template-columns: 25mm minmax(0, 1fr); gap: 0.8mm 4mm; padding: 2.2mm 0; border-bottom: var(--rule-hairline); }
+  .row:last-child, .rows:has(+ .more) > .row:last-child { border-bottom: var(--rule-hairline); }
+  .row > .when { grid-row: 1 / span 2; }
+  .row > .detail { grid-column: 2; }
+  .when { font-size: 7.5pt; letter-spacing: 0.05em; padding-top: 0.25em; }
+  .row h3 { display: inline; font-size: 11pt; line-height: 1.2; letter-spacing: -0.01em; }
+  .org { display: inline; margin: 0 0 0 2.5mm; font-size: 7pt; letter-spacing: 0.1em; }
+  .detail { gap: 1mm; break-before: avoid; }
+  .detail p, .detail li { font-size: 9pt; line-height: 1.4; }
+  .detail ul { gap: 0.7mm; }
+  .detail li { padding-left: 4mm; }
+  .detail li::before { width: 6px; top: 0.66em; }
+  .url { font-weight: 600; }
+  .more-inline { margin: -0.3mm 0 0; }
+  .more-inline > ul { margin: 0; }
+  .subhead { margin-top: 4mm; padding: 0 0 1.4mm; font-size: 7pt; border-bottom: var(--rule-hairline); break-after: avoid; }
+  .tt-badge { display: none; }
+  .side { break-inside: avoid; }
+  .head + .rows, .head + .rows > .row:first-child { break-before: avoid; }
+
+  /* Compact entries (speaking, certifications): one block each, kept whole. */
+  .rows-compact .row { padding: 1.6mm 0; break-inside: avoid; }
+  .rows-compact .row > div:not(.detail) { grid-column: 2; }
+  .rows-compact .row h3 { font-size: 10pt; }
+  .rows-compact .detail p { font-size: 8.5pt; color: var(--color-muted); }
+  .cert { display: block; }
+  .cert > div { display: inline; }
+  /* Certifications: title and issuer on one line, no description. */
+  #certifications .row { padding: 1.1mm 0; }
+  #certifications .row > .when { grid-row: auto; }
+  #certifications .detail { display: none; }
+  .speaking-note { display: none; }
+
+  /* Projects: a ruled three-column list, no cards or tags. */
+  .work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 5mm; background: none; border: 0; }
+  .project, .project-wide { min-height: 0; padding: 2.4mm 0; gap: 0.6mm; background: none; border-bottom: var(--rule-hairline); break-inside: avoid; }
+  .work > .project-wide { grid-column: auto; }
+  .project-top { display: none; }
+  .project h3 { margin: 0; font-size: 10pt; line-height: 1.2; }
+  .project p, .project-wide p { flex: none; font-size: 8pt; line-height: 1.4; color: var(--color-muted); }
+  .project-foot { padding: 0; border: 0; font-size: 6.5pt; color: var(--color-accent-deep); }
+
+  /* Skills: four columns of plain lists; education and languages beside each other underneath. */
+  .skills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 5mm; background: none; border: 0; padding-top: 2.4mm; break-inside: avoid; }
+  .skill { padding: 0; gap: 1.2mm; background: none; }
+  .skill h3 { font-size: 7.5pt; letter-spacing: 0.1em; color: var(--color-accent-deep); }
+  .skill li { padding: 0.5mm 0; border: 0; font-size: 8.5pt; line-height: 1.3; font-weight: 600; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 5mm; margin-top: 3.5mm; padding-top: 2.4mm; background: none; border: 0; border-top: var(--rule-hairline); break-inside: avoid; }
+  .pair > div { padding: 0; gap: 0.6mm; background: none; }
+  .pair .label { font-size: 7pt; color: var(--color-accent-deep); }
+  .pair strong { font-size: 10.5pt; }
+  .pair p { font-size: 8.5pt; }
+
+  h1, h2, h3 { break-after: avoid; }
+  p, li { orphans: 2; widows: 2; }
 }
