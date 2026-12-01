@@ -241,7 +241,7 @@
   .rows { border-top: 0; }
 
   /* Entries: date | title, org, detail. */
-  .row { grid-template-columns: 25mm minmax(0, 1fr); gap: 0.8mm 4mm; padding: 2.2mm 0; border-bottom: var(--rule-hairline); }
+  .row { grid-template-columns: 25mm minmax(0, 1fr); gap: 0.8mm 4mm; padding: 2mm 0; border-bottom: var(--rule-hairline); }
   .row:last-child, .rows:has(+ .more) > .row:last-child { border-bottom: var(--rule-hairline); }
   .row > .when { grid-row: 1 / span 2; }
   .row > .detail { grid-column: 2; }
