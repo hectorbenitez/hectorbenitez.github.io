@@ -32,6 +32,8 @@
   .bar-nav a { display: flex; align-items: center; color: var(--color-ink); text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; box-shadow: inset 0 -4px 0 transparent; transition: box-shadow var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
   .bar-nav a:hover { color: var(--color-accent-text); box-shadow: inset 0 -4px 0 var(--color-accent); }
 }
+/* The Spanish labels run longer: the bar needs about 1160px with them, so they join it from 1280px. */
+@media (min-width: 1024px) and (max-width: 1279px) { html:lang(es) .bar-nav { display: none; } }
 
 /* ── Hero: text on the ground at left; a full-bleed black-and-white photo fills the right side,
    from the top bar to the facts strip. The accent is the kicker, the main button and a bar under the photo. ── */
