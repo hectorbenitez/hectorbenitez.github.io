@@ -66,8 +66,6 @@
 /* Certification rows: the Credly badge beside the title (badges keep their own colors). */
 .cert { display: flex; align-items: center; gap: var(--space-4); }
 .cert-badge { flex: none; width: 64px; height: 64px; object-fit: contain; }
-/* Coursera certificates have no badge image: a ruled square with the platform name instead. */
-.cert-badge-text { box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: var(--rule); color: var(--color-ink); font: 800 9px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
 @media (min-width: 1024px) { .rows-compact .row:has(.cert) { align-items: center; } }
 
 /* ── Facts: four quiet numbers in a ruled strip. ── */
